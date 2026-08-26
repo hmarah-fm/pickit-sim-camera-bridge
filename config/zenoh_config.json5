@@ -1,0 +1,20 @@
+{
+  plugins: {
+    ros2dds: {
+      deny: {
+        // Exclude ephemeral ros2 CLI tool nodes (ros2 topic echo/hz/info)
+        // to prevent them from killing the zenoh transport when they exit abruptly
+        service_clients: ["/_ros2cli_[^/]*/.*"],
+        service_servers: ["/_ros2cli_[^/]*/.*"],
+      },
+    },
+  },
+  timestamping: {
+    drop_future_timestamp: false,
+    enabled: {
+      router: false,
+      peer: false,
+      client: false,
+    },
+  },
+}

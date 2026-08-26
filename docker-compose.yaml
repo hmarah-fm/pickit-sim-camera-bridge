@@ -1,0 +1,32 @@
+services:
+  ros2_pcd_publisher:
+    build: .
+    container_name: ros2_pcd_publisher
+    network_mode: host
+    ipc: host
+    environment:
+      - ROS_DOMAIN_ID=0
+      - ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST
+    volumes:
+      - ./mounted_folder:/mounted_folder
+    command: >
+      /bin/bash -c "source /opt/ros/jazzy/setup.bash &&
+                    source /ros2_ws/install/setup.bash &&
+                    ros2 launch /mounted_folder/pickit_pcd_camera.launch.py pcd_file:=/mounted_folder/scene.pcd"
+
+  zenoh-bridge:
+    image: eclipse/zenoh-bridge-ros2dds:1.9.0
+    container_name: zenoh_bridge_connector
+    network_mode: host
+    ipc: host
+    environment:
+      - ROS_DOMAIN_ID=0
+      - ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST
+    volumes:
+      - ./config/zenoh_config.json5:/zenoh_config.json5:ro
+    # Set PICKIT_ROS2_IP in .env file to the IP of the bridge/application machine
+    command:
+      - --config
+      - /zenoh_config.json5
+      - --connect
+      - tcp/${PICKIT_ROS2_IP}:7447
