@@ -1,12 +1,26 @@
 {
   plugins: {
     ros2dds: {
-      deny: {
-        // Exclude ephemeral ros2 CLI tool nodes (ros2 topic echo/hz/info)
-        // to prevent them from killing the zenoh transport when they exit abruptly
-        service_clients: ["/_ros2cli_[^/]*/.*"],
-        service_servers: ["/_ros2cli_[^/]*/.*"],
+      // Only bridge the Pickit simulated-camera topics from local ROS 2 -> Pickit.
+      // Prevents flooding Pickit's ros_bridge with MoveIt/Isaac/RSI topics and
+      // excludes ephemeral ros2 CLI nodes automatically.
+      allow: {
+        publishers: [
+          "/pickit/camera_registrations",
+          "/simulated_camera/depth_registered/points_3d_rectified",
+          "/simulated_camera/depth_registered/camera_info",
+        ],
+        subscribers: [],
+        service_servers: [],
+        service_clients: [],
+        action_servers: [],
+        action_clients: [],
       },
+      // Cap point-cloud forwarding rate and avoid closing the transport on VPN congestion.
+      pub_max_frequencies: [
+        "/simulated_camera/depth_registered/points_3d_rectified=1.0",
+      ],
+      reliable_routes_blocking: false,
     },
   },
   timestamping: {
