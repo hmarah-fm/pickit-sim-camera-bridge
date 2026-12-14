@@ -25,7 +25,7 @@ Used by:
 │    organized XYZRGB, 2 Hz      │          │            ▲             │
 │              │                 │          │            │             │
 │              ▼  ROS 2 / DDS    │          │            │             │
-│  zenoh-bridge-ros2dds  ────────┼──TCP────▶│  zenoh router  :7447     │
+│  zenoh-bridge-ros2dds  ────────┼──TCP────▶│  zenoh router  :5001     │
 │    connector                   │          │                          │
 └────────────────────────────────┘          └──────────────────────────┘
 ```
@@ -45,7 +45,7 @@ its side, so nothing further is needed here.
 ## Requirements
 
 - Docker Engine and Docker Compose v2
-- A Pickit processor reachable on the network, with its zenoh router listening on port 7447
+- A Pickit processor reachable on the network, with its zenoh router listening on port 5001
 - A **wired** connection to the processor (see [Network](#network))
 
 ## Quick start
