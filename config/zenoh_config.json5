@@ -16,11 +16,35 @@
         action_servers: [],
         action_clients: [],
       },
-      // Cap point-cloud forwarding rate and avoid closing the transport on VPN congestion.
-      pub_max_frequencies: [
-        "/simulated_camera/depth_registered/points_3d_rectified=1.0",
-      ],
-      reliable_routes_blocking: false,
+      // Pace cloud/CameraInfo pairs at the source, never throttle one topic alone.
+      pub_max_frequencies: [],
+      reliable_routes_blocking: true,
+    },
+  },
+  qos: {
+    publication: [
+      {
+        key_exprs: ["simulated_camera/**", "pickit/**"],
+        config: { congestion_control: "block" },
+      },
+    ],
+  },
+  transport: {
+    link: {
+      tx: {
+        lease: 30000,
+        queue: {
+          size: { data: 16 },
+          congestion_control: {
+            drop: {
+              wait_before_drop: 10000000,
+              max_wait_before_drop_fragments: 10000000,
+            },
+            block: { wait_before_close: 30000000 },
+          },
+        },
+      },
+      tcp: { so_sndbuf: 4194304 },
     },
   },
   timestamping: {

@@ -24,9 +24,9 @@ services:
       - ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST
     volumes:
       - ./config/zenoh_config.json5:/zenoh_config.json5:ro
-    # Set PICKIT_ROS2_IP in .env file to the IP of the bridge/application machine
+    # Set PICKIT_ROS2_IP and PICKIT_ZENOH_PORT in .env to the processor's Zenoh router
     command:
       - --config
       - /zenoh_config.json5
       - --connect
-      - tcp/${PICKIT_ROS2_IP}:5001
+      - tcp/${PICKIT_ROS2_IP}:${PICKIT_ZENOH_PORT:-7447}

@@ -25,7 +25,7 @@ Used by:
 │    organized XYZRGB, 2 Hz      │          │            ▲             │
 │              │                 │          │            │             │
 │              ▼  ROS 2 / DDS    │          │            │             │
-│  zenoh-bridge-ros2dds  ────────┼──TCP────▶│  zenoh router  :5001     │
+│  zenoh-bridge-ros2dds  ────────┼──TCP────▶│  zenoh router  :7447     │
 │    connector                   │          │                          │
 └────────────────────────────────┘          └──────────────────────────┘
 ```
@@ -45,7 +45,7 @@ its side, so nothing further is needed here.
 ## Requirements
 
 - Docker Engine and Docker Compose v2
-- A Pickit processor reachable on the network, with its zenoh router listening on port 5001
+- A Pickit processor reachable on the network, with its zenoh router listening on `PICKIT_ZENOH_PORT` (default `7447`; distinct from Pickit's robot-interface port `5001` used for Robot Mode)
 - A **wired** connection to the processor (see [Network](#network))
 
 ## Quick start
@@ -130,9 +130,26 @@ The route is rebuilt and killed repeatedly, so nothing ever reaches Pickit — w
 messages like `CameraInfo` and the camera registration still get through, which makes it
 look like the camera is connected and only the cloud is broken.
 
-If you cannot avoid a constrained link, in order of effectiveness: reduce the cloud
-resolution, lower the publish rate, or set `reliable_routes_blocking: false` in
-`config/zenoh_config.json5` so a congested route drops frames instead of closing.
+On a constrained link, reduce cloud resolution and lower the publisher rate.
+The shipped configuration keeps `reliable_routes_blocking: true`, disables
+independent topic throttling (`pub_max_frequencies: []`), and allows a 30-second
+blocking wait with a 4 MB TCP send buffer. Pace cloud/CameraInfo pairs together
+at the source; nonblocking routes can drop cloud fragments while calibration
+and registration messages continue arriving. For the Isaac converter, use
+`DOWNSAMPLE_FACTOR=4` and `PUBLISH_HZ=0.5` as the conservative baseline.
+These settings do not repair a failed Zenoh handshake. If the bridge logs
+`Unable to connect` while TCP to the port succeeds, the port is probably not the
+processor's Zenoh router (for example, port `5001` is Pickit's robot-interface
+port for Robot Mode); set `PICKIT_ZENOH_PORT=7447`.
+
+After editing the bind-mounted configuration, recreate just the bridge:
+
+```bash
+docker compose up -d --no-deps --force-recreate zenoh-bridge
+```
+
+Verify reception on the processor and a successful Pickit capture. Local topic
+rates, camera registration, and an open TCP port do not prove frame acceptance.
 
 Also use **FastRTPS**, the ROS 2 Jazzy default. Do not set
 `RMW_IMPLEMENTATION=rmw_cyclonedds_cpp` — CycloneDDS breaks large `PointCloud2` messages
@@ -144,7 +161,7 @@ through the zenoh bridge.
 .
 ├── docker-compose.yaml          publisher + zenoh bridge
 ├── Dockerfile                   ROS 2 Jazzy + open3d + pickit_camera_msgs
-├── .env.example                 PICKIT_ROS2_IP
+├── .env.example                 PICKIT_ROS2_IP, PICKIT_ZENOH_PORT
 ├── config/
 │   └── zenoh_config.json5       bridge config (timestamping off, ros2cli denied)
 ├── ros2_src/
