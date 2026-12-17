@@ -22,6 +22,7 @@ services:
     environment:
       - ROS_DOMAIN_ID=0
       - ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST
+      - "RUST_LOG=${ZENOH_RUST_LOG:-warn,zenoh_bridge_ros2dds=info,zenoh::net::runtime=info,zenoh_plugin_ros2dds=info,zenoh_plugin_ros2dds::discovered_entities=warn}"
     volumes:
       - ./config/zenoh_config.json5:/zenoh_config.json5:ro
     # Set PICKIT_ROS2_IP and PICKIT_ZENOH_PORT in .env to the processor's Zenoh router

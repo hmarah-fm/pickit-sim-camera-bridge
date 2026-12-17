@@ -1,4 +1,15 @@
 {
+  connect: {
+    // Never abort startup or crash-loop when Pickit/VPN is temporarily unreachable;
+    // reconnect automatically with bounded backoff (1s -> 5s).
+    timeout_ms: -1,
+    exit_on_failure: false,
+    retry: {
+      period_init_ms: 1000,
+      period_max_ms: 5000,
+      period_increase_factor: 1.5,
+    },
+  },
   plugins: {
     ros2dds: {
       // Only bridge the Pickit simulated-camera topics from local ROS 2 -> Pickit.
